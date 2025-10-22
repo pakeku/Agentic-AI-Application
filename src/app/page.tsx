@@ -1,44 +1,47 @@
-import Image from "next/image";
+import { Button } from "@/components/ui/button";
+import { LogIn, UserPlus } from "lucide-react";
+import { auth0 } from "@/lib/auth0";
 import { ThemeToggle } from "@/components/theme-toggle";
-import { TypographyShowcase } from "@/components/typography-showcase";
-import { ComponentsShowcase } from "@/components/components-showcase";
 
-export default function Home() {
+export default async function Home() {
+  const session = await auth0.getSession();
+
+  if (!session) {
+    return (
+      <div className="flex flex-col items-center justify-center min-h-[50vh] my-auto gap-4">
+        <h2 className="text-xl">You are not logged in</h2>
+        <div className="flex gap-4">
+          <Button asChild variant="default" size="default">
+            <a href="/auth/login" className="flex items-center gap-2">
+              <LogIn />
+              <span>Login</span>
+            </a>
+          </Button>
+          <Button asChild variant="default" size="default">
+            <a href="/auth/login?screen_hint=signup">
+              <UserPlus />
+              <span>Sign up</span>
+            </a>
+          </Button>
+        </div>
+      </div>
+    );
+  }
+
   return (
-    <div className="flex min-h-screen items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="w-full max-w-3xl space-y-8 rounded-md bg-white p-12 text-black dark:bg-zinc-900 dark:text-zinc-50">
-        <header className="flex items-center justify-between">
-          <div className="flex items-center gap-4">
-            <h1 className="text-2xl font-semibold">Hello, world 👋</h1>
-            <ThemeToggle />
-          </div>
-          <Image src="/next.svg" alt="Next.js logo" width={56} height={12} className="dark:invert" />
-        </header>
+    <div className="flex flex-col items-center justify-center min-h-[50vh] my-auto gap-4">
+      <h2 className="text-xl">Welcome, {session.user.name || session.user.email}!</h2>
+      <p className="text-center text-zinc-700 dark:text-zinc-300">
+        You are logged in to the Auth0 Agentic AI App.
+      </p>
+      <Button asChild variant="default" size="default">
+        <a href="/auth/logout" className="flex items-center gap-2">
+          <LogIn className="rotate-180" />
+          <span>Logout</span>
+        </a>
+      </Button>
 
-        <section className="space-y-4">
-          <p className="text-lg">
-            Welcome to the starter app. This page demonstrates the project theme (light/dark)
-            and shows a sample component from the local shadcn-style component library.
-          </p>
-
-          <ul className="list-disc pl-5 text-zinc-600 dark:text-zinc-300">
-            <li>Theme: uses Tailwind CSS with light and dark modes via the <code>dark</code> class</li>
-            <li>
-              shadcn/ui components are in <code>src/components/ui</code> (e.g. <code>Button</code>) — see the docs at{' '}
-              <a className="font-medium text-primary underline" href="https://ui.shadcn.com/docs" target="_blank" rel="noreferrer">https://ui.shadcn.com/docs</a>
-            </li>
-            <li>Try toggling your OS or site theme to see dark mode styles.</li>
-          </ul>
-        </section>
-
-        <TypographyShowcase />
-
-        <ComponentsShowcase />
-
-        <footer className="text-sm text-zinc-500 dark:text-zinc-400">
-          Built with shadcn-style components and Next.js. No external MCP server access is required to use the local components.
-        </footer>
-      </main>
+      <ThemeToggle />
     </div>
   );
 }
